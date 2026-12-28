@@ -1,5 +1,7 @@
 ﻿// Task 01 - Shipment Reference Validation
 
+using System.Text;
+
 string? reference;
 
 while (true)
@@ -41,5 +43,73 @@ while (true)
     else
     {
         break;
+    }
+}
+
+// Task 02 - Customer Name Validation
+
+string? customerName;
+
+while (true)
+{
+    Console.Write("Customer name: ");
+    customerName = Console.ReadLine();
+
+    if (customerName == null)
+    {
+        Console.WriteLine("Customer name cannot be empty.");
+        return;
+    }
+
+    if (string.IsNullOrWhiteSpace(customerName))
+    {
+        Console.WriteLine("Invalid name. Use letters and spaces only.");
+        continue;
+    }
+
+    customerName = customerName.Trim();
+
+    bool isValidName = true;
+    bool isFirstChar = true;
+
+    StringBuilder sb = new StringBuilder();
+
+    for (int i = 0; i < customerName.Length; i++)
+    {
+        char c = customerName[i];
+
+        if (!char.IsLetter(c) && c != ' ')
+        {
+            isValidName = false;
+            break;
+        }
+
+        if (isFirstChar)
+        {
+            sb.Append(char.ToUpperInvariant(c));
+            isFirstChar = false;
+        }
+        else if (char.IsLetter(c))
+        {
+            sb.Append(char.ToLowerInvariant(c));
+        }
+
+        if (c == ' ' && char.IsLetter(customerName[i + 1]))
+        {
+            isFirstChar = true;
+            sb.Append(' ');
+        }
+
+    }
+
+    if (isValidName)
+    {
+        customerName = sb.ToString();
+        break;
+    }
+    else
+    {
+        Console.WriteLine("Invalid name. Use letters and spaces only.");
+        continue;
     }
 }
