@@ -373,3 +373,44 @@ DateTime destinationLocalTime =
         dispatchUtc,
         destinationTimeZone
     );
+
+
+// Task 06 - Delivery Deadline Calculation
+
+int requiredWorkingDays = category switch
+{
+    "Express" => 1,
+    "Standard" => 3,
+    "Heavy Cargo" => 5,
+    _ => throw new InvalidOperationException("Unknown category.")
+};
+
+TimeSpan closingTime = destination switch
+{
+    "Berlin" => new TimeSpan(17, 0, 0),
+    "Cairo" => new TimeSpan(16, 0, 0),
+    "Dubai" => new TimeSpan(18, 0, 0),
+    _ => throw new InvalidOperationException("Unknown destination.")
+};
+
+DateTime deadlineDate = destinationLocalTime.Date;
+
+int countedWorkingDays = 0;
+
+while (countedWorkingDays < requiredWorkingDays)
+{
+    deadlineDate = deadlineDate.AddDays(1);
+
+    if (IsWorkingDay(destination, deadlineDate.DayOfWeek))
+    {
+        countedWorkingDays++;
+    }
+}
+
+DateTime deadlineDateTime = deadlineDate.Add(closingTime);
+
+DateTime deadlineUtc = TimeZoneInfo.ConvertTimeToUtc(
+    deadlineDateTime,
+    destinationTimeZone
+);
+
