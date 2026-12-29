@@ -534,3 +534,82 @@ else
         status = "Overdue";
     }
 }
+
+// Task 08 - Shipment Report
+
+string FormatDuration(TimeSpan duration)
+{
+    string dayUnit = duration.Days == 1 ? "day" : "days";
+    string hourUnit = duration.Hours == 1 ? "hour" : "hours";
+    string minuteUnit = duration.Minutes == 1 ? "minute" : "minutes";
+
+    return $"{duration.Days} {dayUnit}, " +
+           $"{duration.Hours} {hourUnit}, " +
+           $"{duration.Minutes} {minuteUnit}";
+}
+
+StringBuilder report = new StringBuilder();
+
+void AppendReportLine(string label, string value)
+{
+    report.AppendLine($"{label.PadRight(17)}: {value}");
+}
+
+report.AppendLine(new string('=', 40));
+report.AppendLine("SHIPMENT REPORT");
+report.AppendLine(new string('=', 40));
+
+AppendReportLine("Reference", reference);
+AppendReportLine("Customer", customerName);
+AppendReportLine("Route", $"{origin} to {destination}");
+AppendReportLine("Category", category);
+
+AppendReportLine(
+    "Registered",
+    $"{registrationDateTime:yyyy-MM-dd HH:mm} ({origin})"
+);
+
+AppendReportLine(
+    "Dispatch",
+    $"{dispatchDateTime:yyyy-MM-dd HH:mm} ({origin})"
+);
+
+AppendReportLine(
+    "Dispatch UTC",
+    $"{dispatchUtc:yyyy-MM-dd HH:mm} UTC"
+);
+
+AppendReportLine(
+    "Destination Time",
+    $"{destinationLocalTime:yyyy-MM-dd HH:mm} ({destination})"
+);
+
+AppendReportLine(
+    "Deadline",
+    $"{deadlineDateTime:yyyy-MM-dd HH:mm} ({destination})"
+);
+
+if (isDelivered &&
+    actualDeliveryDateTime.HasValue &&
+    tripTime.HasValue)
+{
+    AppendReportLine(
+        "Delivered",
+        $"{actualDeliveryDateTime.Value:yyyy-MM-dd HH:mm} ({destination})"
+    );
+
+    AppendReportLine(
+        "Trip Time",
+        FormatDuration(tripTime.Value)
+    );
+}
+else
+{
+    AppendReportLine("Delivered", "not delivered yet");
+}
+
+AppendReportLine("Status", status);
+
+report.AppendLine(new string('=', 40));
+
+Console.Write(report.ToString());
