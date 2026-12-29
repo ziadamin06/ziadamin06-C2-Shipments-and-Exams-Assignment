@@ -1,5 +1,6 @@
 ﻿// Task 01 - Shipment Reference Validation
 
+using System.Globalization;
 using System.Text;
 
 string? reference;
@@ -217,4 +218,66 @@ while (true)
     }
 
     break;
+}
+
+// Task 04 - time Validation
+
+TimeZoneInfo berlinTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+TimeZoneInfo cairoTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
+TimeZoneInfo dubaiTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Dubai");
+
+TimeZoneInfo originTimeZone = origin switch
+{
+    "Berlin" => berlinTimeZone,
+    "Cairo" => cairoTimeZone,
+    "Dubai" => dubaiTimeZone,
+    _ => throw new InvalidOperationException("Unknown origin center.")
+};
+
+DateTime registrationDateTime;
+
+while (true)
+{
+    Console.Write("Registration date (yyyy-MM-dd): ");
+    string? dateInput = Console.ReadLine();
+
+    Console.Write("Registration time (HH:mm): ");
+    string? timeInput = Console.ReadLine();
+
+    if (dateInput == null || timeInput == null)
+    {
+        Console.WriteLine("Invalid date or time.");
+        return;
+    }
+
+    dateInput = dateInput.Trim();
+    timeInput = timeInput.Trim();
+
+    bool isValidDateTime = DateTime.TryParseExact(
+    dateInput + " " + timeInput,
+    "yyyy-MM-dd HH:mm",
+    CultureInfo.InvariantCulture,
+    DateTimeStyles.None,
+    out registrationDateTime
+    );
+
+    if (!isValidDateTime)
+    {
+        Console.WriteLine("Invalid date or time format.");
+        continue;
+    }
+    else if (originTimeZone.IsInvalidTime(registrationDateTime))
+    {
+        Console.WriteLine("This time does not exist. Enter another time.");
+        continue;
+    }
+    else if (originTimeZone.IsAmbiguousTime(registrationDateTime))
+    {
+        Console.WriteLine("This time happens twice. Enter another time.");
+        continue;
+    }
+    else
+    {
+        break;
+    }
 }
