@@ -263,7 +263,7 @@ while (true)
 
     if (!isValidDateTime)
     {
-        Console.WriteLine("Invalid date or time format.");
+        Console.WriteLine("Invalid date or time.");
         continue;
     }
     else if (originTimeZone.IsInvalidTime(registrationDateTime))
@@ -414,3 +414,123 @@ DateTime deadlineUtc = TimeZoneInfo.ConvertTimeToUtc(
     destinationTimeZone
 );
 
+
+// Task 07 - Shipment Status and Trip Time
+
+DateTime currentUtc = new DateTime(
+    2026, 12, 24, 15, 0, 0,
+    DateTimeKind.Utc
+);
+
+bool isDelivered;
+string status;
+
+DateTime? actualDeliveryDateTime = null;
+DateTime? actualDeliveryUtc = null;
+TimeSpan? tripTime = null;
+
+while (true)
+{
+    Console.Write("Delivered? (Y/N): ");
+    string? deliveredInput = Console.ReadLine();
+
+    if (deliveredInput == null)
+    {
+        return;
+    }
+
+    deliveredInput = deliveredInput.Trim().ToUpperInvariant();
+
+    if (deliveredInput == "Y")
+    {
+        isDelivered = true;
+        break;
+    }
+    else if (deliveredInput == "N")
+    {
+        isDelivered = false;
+        break;
+    }
+
+    Console.WriteLine("Invalid input. Enter Y or N.");
+}
+
+if (isDelivered)
+{
+    while (true)
+    {
+        Console.Write("Actual delivery (yyyy-MM-dd HH:mm): ");
+        string? deliveryInput = Console.ReadLine();
+
+        if (deliveryInput == null)
+        {
+            return;
+        }
+
+        deliveryInput = deliveryInput.Trim();
+
+        bool isValidDelivery = DateTime.TryParseExact(
+            deliveryInput,
+            "yyyy-MM-dd HH:mm",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out DateTime deliveryDate
+        );
+
+        if (!isValidDelivery)
+        {
+            Console.WriteLine("Invalid date or time.");
+            continue;
+        }
+
+        if (destinationTimeZone.IsInvalidTime(deliveryDate) ||
+            destinationTimeZone.IsAmbiguousTime(deliveryDate))
+        {
+            Console.WriteLine("Invalid date or time.");
+            continue;
+        }
+
+        DateTime deliveryUtc = TimeZoneInfo.ConvertTimeToUtc(
+            deliveryDate,
+            destinationTimeZone
+        );
+
+        if (deliveryUtc < dispatchUtc ||
+            deliveryUtc > currentUtc)
+        {
+            Console.WriteLine("Delivery time is not possible.");
+            continue;
+        }
+
+        actualDeliveryDateTime = deliveryDate;
+        actualDeliveryUtc = deliveryUtc;
+
+        tripTime = deliveryUtc - dispatchUtc;
+
+        if (deliveryUtc <= deadlineUtc)
+        {
+            status = "Delivered on Time";
+        }
+        else
+        {
+            status = "Delivered Late";
+        }
+
+        break;
+    }
+}
+else
+{
+    if (currentUtc < dispatchUtc)
+    {
+        status = "Scheduled";
+    }
+    else if (currentUtc <= deadlineUtc)
+    {
+        status = "In Transit";
+    }
+    else
+    {
+        status = "Overdue";
+    }
+}
