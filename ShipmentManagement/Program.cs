@@ -113,3 +113,108 @@ while (true)
         continue;
     }
 }
+
+// Task 03 - Origin, Destination and Category
+
+string? origin;
+
+while (true)
+{
+    Console.Write("Origin: ");
+    origin = Console.ReadLine();
+
+    if (origin == null)
+    {
+        Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+        return;
+    }
+
+    origin = origin.Trim();
+
+    bool result = origin.Equals("Cairo", StringComparison.OrdinalIgnoreCase)
+               || origin.Equals("Berlin", StringComparison.OrdinalIgnoreCase)
+               || origin.Equals("Dubai", StringComparison.OrdinalIgnoreCase);
+
+    if (!result)
+    {
+        Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+        continue;
+    }
+
+    origin = char.ToUpperInvariant(origin[0]) + origin.Substring(1).ToLowerInvariant();
+
+    break;
+}
+
+string? destination;
+
+while (true)
+{
+    Console.Write("Destination: ");
+    destination = Console.ReadLine();
+
+    if (destination == null)
+    {
+        Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+        return;
+    }
+
+    destination = destination.Trim();
+
+    bool result = destination.Equals("Cairo", StringComparison.OrdinalIgnoreCase)
+               || destination.Equals("Berlin", StringComparison.OrdinalIgnoreCase)
+               || destination.Equals("Dubai", StringComparison.OrdinalIgnoreCase);
+
+    if (!result)
+    {
+        Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+        continue;
+    }
+
+    bool isSameCenter = origin.Equals(destination, StringComparison.OrdinalIgnoreCase);
+
+    if (isSameCenter)
+    {
+        Console.WriteLine("Destination must be different from origin.");
+        continue;
+    }
+
+    destination = char.ToUpperInvariant(destination[0]) + destination.Substring(1).ToLowerInvariant();
+
+    break;
+}
+
+string? category;
+
+while (true)
+{
+    Console.Write("Category (Express / Standard / Heavy Cargo): ");
+    category = Console.ReadLine();
+
+    if (category == null)
+    {
+        Console.WriteLine("Unknown category.");
+        return;
+    }
+
+    category = category.Trim();
+
+    bool result = category.Equals("Standard", StringComparison.OrdinalIgnoreCase)
+               || category.Equals("Express", StringComparison.OrdinalIgnoreCase)
+               || category.Equals("Heavy Cargo", StringComparison.OrdinalIgnoreCase);
+
+    if (!result)
+    {
+        Console.WriteLine("Unknown category.");
+        continue;
+    }
+
+    category = char.ToUpperInvariant(category[0]) + category.Substring(1).ToLowerInvariant();
+
+    if (category.Equals("Heavy cargo", StringComparison.OrdinalIgnoreCase))
+    {
+        category = "Heavy Cargo";
+    }
+
+    break;
+}
