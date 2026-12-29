@@ -281,3 +281,95 @@ while (true)
         break;
     }
 }
+
+// Task 05 - Dispatch Time Calculation
+
+TimeSpan openingTime;
+TimeSpan cutoffTime;
+
+switch (origin)
+{
+    case "Berlin":
+        openingTime = new TimeSpan(8, 0, 0);
+        cutoffTime = new TimeSpan(15, 0, 0);
+        break;
+
+    case "Cairo":
+        openingTime = new TimeSpan(9, 0, 0);
+        cutoffTime = new TimeSpan(14, 0, 0);
+        break;
+
+    case "Dubai":
+        openingTime = new TimeSpan(8, 0, 0);
+        cutoffTime = new TimeSpan(16, 0, 0);
+        break;
+
+    default:
+        throw new InvalidOperationException("Unknown origin.");
+}
+
+DayOfWeek registrationDay = registrationDateTime.DayOfWeek;
+
+TimeSpan registrationTime = registrationDateTime.TimeOfDay;
+
+bool IsWorkingDay(string center, DayOfWeek day)
+{
+    return center switch
+    {
+        "Berlin" => day != DayOfWeek.Saturday
+                 && day != DayOfWeek.Sunday,
+
+        "Cairo" => day != DayOfWeek.Friday
+                && day != DayOfWeek.Saturday,
+
+        "Dubai" => day != DayOfWeek.Sunday,
+
+        _ => false
+    };
+}
+
+bool isWorkingDay = IsWorkingDay(origin, registrationDay);
+
+DateTime dispatchDateTime;
+
+if (isWorkingDay && registrationTime < openingTime)
+{
+    dispatchDateTime = registrationDateTime.Date.Add(openingTime);
+}
+else if (isWorkingDay &&
+         registrationTime >= openingTime &&
+         registrationTime <= cutoffTime)
+{
+    dispatchDateTime = registrationDateTime;
+}
+else
+{
+    DateTime nextWorkingDate = registrationDateTime.Date.AddDays(1);
+
+    while (!IsWorkingDay(origin, nextWorkingDate.DayOfWeek))
+    {
+        nextWorkingDate = nextWorkingDate.AddDays(1);
+    }
+
+    dispatchDateTime = nextWorkingDate.Add(openingTime);
+}
+
+DateTime dispatchUtc =
+    TimeZoneInfo.ConvertTimeToUtc(
+        dispatchDateTime,
+        originTimeZone
+    );
+
+TimeZoneInfo destinationTimeZone = destination switch
+{
+    "Berlin" => berlinTimeZone,
+    "Cairo" => cairoTimeZone,
+    "Dubai" => dubaiTimeZone,
+    _ => throw new InvalidOperationException("Unknown destination.")
+};
+
+DateTime destinationLocalTime =
+    TimeZoneInfo.ConvertTimeFromUtc(
+        dispatchUtc,
+        destinationTimeZone
+    );
